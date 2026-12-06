@@ -1,0 +1,6 @@
+{
+  "name": "ALAJA",
+  "description": "End-to-end encrypted global messaging, live translation, verified community network, and ALAJA Mango Cut 50/50 rewards platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

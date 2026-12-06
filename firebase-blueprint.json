@@ -1,0 +1,485 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public verified member profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "country": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "preferredLanguage": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "interests": { "type": "array" },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "coverUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "publicKeyJwk": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "verified": { "type": "boolean" },
+        "mfaEnabled": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "country", "preferredLanguage", "verified", "mfaEnabled", "online", "createdAt", "updatedAt"]
+    },
+    "UserPrivateSecurity": {
+      "title": "UserPrivateSecurity",
+      "description": "Owner-only PII, MFA secret, and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "mfaSecret": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "mfaMethod": { "type": "string", "enum": ["totp", "code"] },
+        "autoTranslate": { "type": "boolean" },
+        "showPresence": { "type": "boolean" },
+        "allowDirectMessages": { "type": "boolean" },
+        "darkMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "mfaSecret", "mfaMethod", "autoTranslate", "showPresence", "allowDirectMessages", "darkMode", "updatedAt"]
+    },
+    "LinkedBankAccount": {
+      "title": "LinkedBankAccount",
+      "description": "Owner-only linked bank account metadata with encrypted full account payload.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountHolderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "bankName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR", "CAD"] },
+        "accountType": { "type": "string", "enum": ["checking", "savings", "domiciliary"] },
+        "accountLast4": { "type": "string", "minLength": 4, "maxLength": 4, "pattern": "^[a-zA-Z0-9]{4}$" },
+        "routingLast4": { "type": "string", "minLength": 0, "maxLength": 4, "pattern": "^[a-zA-Z0-9]{0,4}$" },
+        "encryptedAccountData": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "accountHolderName",
+        "bankName",
+        "country",
+        "currency",
+        "accountType",
+        "accountLast4",
+        "encryptedAccountData",
+        "verificationStatus",
+        "updatedAt"
+      ]
+    },
+    "MessageBackup": {
+      "title": "MessageBackup",
+      "description": "Encrypted messaging history backup snapshot owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "messageCount": { "type": "integer" },
+        "encryptedPayload": { "type": "string", "minLength": 1, "maxLength": 400000 },
+        "checksum": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "messageCount", "encryptedPayload", "checksum", "createdAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Private or group real-time encrypted messaging channel.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array" },
+        "isEncrypted": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "createdBy", "memberIds", "isEncrypted", "createdAt", "updatedAt"]
+    },
+    "ChannelMember": {
+      "title": "ChannelMember",
+      "description": "Membership gate document for channel authorization.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "joinedAt"]
+    },
+    "ChannelMessage": {
+      "title": "ChannelMessage",
+      "description": "End-to-end encrypted real-time message inside a channel.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "senderHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "ciphertext": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "iv": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "senderPlaintext": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "isEncrypted": { "type": "boolean" },
+        "sourceLanguage": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "visibleTo": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "senderId", "senderName", "senderHandle", "ciphertext", "isEncrypted", "sourceLanguage", "mediaType", "visibleTo", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Community feed update, notification, or media post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "authorAvatar": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "authorCountry": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["update", "notification", "media"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "sourceLanguage": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "commentsCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "authorCountry", "category", "content", "mediaType", "sourceLanguage", "commentsCount", "likesCount", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a community post with friend tagging.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "taggedHandles": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorHandle", "content", "taggedHandles", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "User like reaction on a community post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Targeted user notification for friend tags, messages, updates, and payouts.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "type": { "type": "string", "enum": ["tag", "message", "update", "payout"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderHandle", "type", "title", "body", "read", "createdAt"]
+    },
+    "AlajaWallet": {
+      "title": "AlajaWallet",
+      "description": "ALAJA Mango Cut game progress and 50/50 split earnings wallet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mangoesCut": { "type": "integer" },
+        "totalBatchesCompleted": { "type": "integer" },
+        "memberEarningsUsd": { "type": "number" },
+        "platformShareUsd": { "type": "number" },
+        "availablePayoutUsd": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mangoesCut", "totalBatchesCompleted", "memberEarningsUsd", "platformShareUsd", "availablePayoutUsd", "updatedAt"]
+    },
+    "AlajaPayout": {
+      "title": "AlajaPayout",
+      "description": "Completed or pending 50/50 payout ledger record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grossAmountUsd": { "type": "number" },
+        "memberAmountUsd": { "type": "number" },
+        "platformShareUsd": { "type": "number" },
+        "mangoesRedeemed": { "type": "integer" },
+        "destinationSummary": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["completed", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "grossAmountUsd", "memberAmountUsd", "platformShareUsd", "mangoesRedeemed", "status", "createdAt"]
+    },
+    "MusicTrack": {
+      "title": "MusicTrack",
+      "description": "Uploaded audio track shared on the ALAJA music player.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "artist": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "uploaderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploaderHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "audioUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "artist", "uploaderId", "uploaderHandle", "audioUrl", "durationSec", "createdAt"]
+    },
+    "ArtistProfile": {
+      "title": "ArtistProfile",
+      "description": "Public Spotify-linked artist profile and aggregate listener metrics.",
+      "type": "object",
+      "properties": {
+        "artistId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "spotifyUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "bio": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "coverUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "totalListeners": { "type": "integer" },
+        "totalStreams": { "type": "integer" },
+        "spotifyConnectedStreams": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["artistId", "name", "spotifyUrl", "bio", "totalListeners", "totalStreams", "spotifyConnectedStreams", "updatedAt"]
+    },
+    "ArtistListener": {
+      "title": "ArtistListener",
+      "description": "Tracks unique ALAJA listeners per artist.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playCount": { "type": "integer" },
+        "lastTrackId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "playCount", "lastTrackId", "updatedAt"]
+    },
+    "SundaywiseSong": {
+      "title": "SundaywiseSong",
+      "description": "Track in the Sundaywise Spotify catalog with live ALAJA/Spotify play counts.",
+      "type": "object",
+      "properties": {
+        "songId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artistId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "artist": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "durationSec": { "type": "integer" },
+        "spotifyUri": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "streamCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["songId", "artistId", "title", "artist", "durationSec", "streamCount", "updatedAt"]
+    },
+    "CompanyPartner": {
+      "title": "CompanyPartner",
+      "description": "Registered company or business partner open to collaborating on ALAJA.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "industry": { "type": "string", "enum": ["Technology", "Music & Media", "Finance & Payments", "Retail & Commerce", "Logistics", "Marketing & Creators", "Other"] },
+        "country": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "websiteUrl": { "type": "string", "minLength": 0, "maxLength": 250 },
+        "partnershipModel": { "type": "string", "enum": ["50/50 Revenue Share", "Sponsorship & Ads", "API & Payments", "Distribution", "Enterprise Network"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "openToAllCompanies": { "type": "boolean" },
+        "collaboratorsCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ownerHandle",
+        "companyName",
+        "industry",
+        "country",
+        "partnershipModel",
+        "description",
+        "openToAllCompanies",
+        "collaboratorsCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompanyProposal": {
+      "title": "CompanyProposal",
+      "description": "Confidential business collaboration proposal between a partner and a registered company.",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "companyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderHandle": { "type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[a-zA-Z0-9_]+$" },
+        "proposingCompanyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "collaborationScope": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "revenuePackage": { "type": "string", "enum": ["50/50 Split Package", "Custom Agreement", "Campaign Sponsorship"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "companyId",
+        "companyName",
+        "companyOwnerId",
+        "senderId",
+        "senderHandle",
+        "proposingCompanyName",
+        "collaborationScope",
+        "revenuePackage",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivitySession": {
+      "title": "ActivitySession",
+      "description": "Server-anchored 20-minute active game engagement cycle tracker per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cycleStartedAt": { "type": "string", "format": "date-time" },
+        "rewardsClaimed": { "type": "integer" },
+        "totalRewardedMinutes": { "type": "integer" },
+        "memberEarnedUsd": { "type": "number" },
+        "ownerShareUsd": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "cycleStartedAt",
+        "rewardsClaimed",
+        "totalRewardedMinutes",
+        "memberEarnedUsd",
+        "ownerShareUsd",
+        "updatedAt"
+      ]
+    },
+    "ActivityReward": {
+      "title": "ActivityReward",
+      "description": "Immutable 20-minute active engagement reward receipt split 50/50.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "minutesCompleted": { "type": "integer" },
+        "grossAmountUsd": { "type": "number" },
+        "memberAmountUsd": { "type": "number" },
+        "platformShareUsd": { "type": "number" },
+        "activitySummary": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "minutesCompleted",
+        "grossAmountUsd",
+        "memberAmountUsd",
+        "platformShareUsd",
+        "activitySummary",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Verified member public directory profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSecurity" },
+      "description": "Isolated owner-only PII, MFA secret, privacy settings ('security'), and linked payout bank account ('bank_account')."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/MessageBackup" },
+      "description": "Encrypted messaging history backups."
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Private and group real-time messaging channels."
+    },
+    "/channels/{channelId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ChannelMember" },
+      "description": "Channel membership records for Master Gate authorization."
+    },
+    "/channels/{channelId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChannelMessage" },
+      "description": "End-to-end encrypted messages in a channel."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Community feed updates, notifications, and media posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on posts with tagged friend handles."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Post likes keyed by user ID."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/AlajaWallet" },
+      "description": "Member ALAJA Mango Cut wallet and 50/50 split earnings."
+    },
+    "/payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/AlajaPayout" },
+      "description": "Immutable ALAJA payout ledger entries."
+    },
+    "/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/MusicTrack" },
+      "description": "Music tracks available in the ALAJA music player."
+    },
+    "/artist_profiles/{artistId}": {
+      "schema": { "$ref": "#/entities/ArtistProfile" },
+      "description": "Spotify-linked artist profiles and aggregate listener counts."
+    },
+    "/artist_profiles/{artistId}/listeners/{userId}": {
+      "schema": { "$ref": "#/entities/ArtistListener" },
+      "description": "Unique listener records per artist."
+    },
+    "/sundaywise_songs/{songId}": {
+      "schema": { "$ref": "#/entities/SundaywiseSong" },
+      "description": "Sundaywise catalog songs synced between ALAJA and Spotify."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/CompanyPartner" },
+      "description": "Public directory of companies open to partnering and working with ALAJA."
+    },
+    "/company_proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/CompanyProposal" },
+      "description": "Collaboration proposals restricted to the sending member and target company owner."
+    },
+    "/activity_sessions/{userId}": {
+      "schema": { "$ref": "#/entities/ActivitySession" },
+      "description": "Owner-only 20-minute game activity cycle checkpoint verified against server time."
+    },
+    "/activity_rewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/ActivityReward" },
+      "description": "Immutable 20-minute engagement payout receipts split 50/50."
+    }
+  }
+}
